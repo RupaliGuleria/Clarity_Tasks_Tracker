@@ -1,0 +1,209 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clarity Todo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">v</div>
+        <div>
+          <p class="brand-title">Clarity Todo</p>
+          <p class="brand-subtitle">Fast lists. Clear focus.</p>
+        </div>
+      </div>
+      <div class="toggles">
+        <button id="themeToggle" class="chip" type="button" aria-pressed="false">
+          Dark Mode
+        </button>
+        <button id="contrastToggle" class="chip" type="button" aria-pressed="false">
+          High Contrast
+        </button>
+        <button id="collapseToggle" class="chip" type="button" aria-pressed="false">
+          Collapse Completed
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h1>Create a task</h1>
+        <form id="taskForm" class="task-form" autocomplete="off">
+          <label>
+            Title
+            <input
+              id="titleInput"
+              name="title"
+              type="text"
+              maxlength="100"
+              placeholder="What needs doing?"
+              required
+            />
+          </label>
+          <label>
+            Description
+            <textarea id="descInput" name="description" rows="3" placeholder="Optional details"></textarea>
+          </label>
+          <div class="grid">
+            <label>
+              Due date
+              <input id="dueInput" name="due_date" type="date" />
+            </label>
+            <label>
+              Priority
+              <select id="priorityInput" name="priority">
+                <option value="">None</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Status
+            <select id="statusInput" name="status">
+              <option value="IN_PROGRESS" selected>In progress (open)</option>
+              <option value="SCHEDULED">Scheduled (not open yet)</option>
+            </select>
+          </label>
+          <button class="primary" type="submit">Add Task</button>
+          <p class="helper" id="createHelper">Press Enter to add. Title max 100 characters.</p>
+        </form>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-header">
+          <div>
+            <h2>Today at a glance</h2>
+            <p class="subtle" id="statsLine">0 tasks</p>
+          </div>
+          <div class="filters">
+            <div class="filter-group" role="tablist" aria-label="Task filters">
+              <button class="chip is-active" data-filter="all" type="button" role="tab">All</button>
+              <button class="chip" data-filter="scheduled" type="button" role="tab">Scheduled</button>
+              <button class="chip" data-filter="in_progress" type="button" role="tab">In progress</button>
+              <button class="chip" data-filter="completed" type="button" role="tab">Completed</button>
+            </div>
+            <label class="search">
+              <span class="sr-only">Search tasks</span>
+              <input id="searchInput" type="search" placeholder="Search title" />
+            </label>
+          </div>
+        </div>
+
+        <div id="scheduledSection" class="list-section" data-section="scheduled">
+          <div class="section-header">
+            <h3>Scheduled</h3>
+            <div class="section-actions">
+              <button class="icon move" data-move="up" type="button" aria-label="Move scheduled section up">Up</button>
+              <button class="icon move" data-move="down" type="button" aria-label="Move scheduled section down">Down</button>
+              <span class="count" id="scheduledCount">0</span>
+            </div>
+          </div>
+          <ul id="scheduledList" class="task-list" aria-live="polite"></ul>
+        </div>
+
+        <div id="pendingSection" class="list-section" data-section="in_progress">
+          <div class="section-header">
+            <h3>In progress</h3>
+            <div class="section-actions">
+              <button class="icon move" data-move="up" type="button" aria-label="Move in progress section up">Up</button>
+              <button class="icon move" data-move="down" type="button" aria-label="Move in progress section down">Down</button>
+              <span class="count" id="pendingCount">0</span>
+            </div>
+          </div>
+          <ul id="pendingList" class="task-list" aria-live="polite"></ul>
+        </div>
+
+        <div id="completedSection" class="list-section" data-section="completed">
+          <div class="section-header">
+            <h3>Completed</h3>
+            <div class="section-actions">
+              <button class="icon move" data-move="up" type="button" aria-label="Move completed section up">Up</button>
+              <button class="icon move" data-move="down" type="button" aria-label="Move completed section down">Down</button>
+              <span class="count" id="completedCount">0</span>
+            </div>
+          </div>
+          <ul id="completedList" class="task-list completed" aria-live="polite"></ul>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
+      <form method="dialog" id="editForm">
+        <div class="dialog-header">
+          <h2 id="editTitle">Edit task</h2>
+          <button type="button" class="icon" id="closeEdit" aria-label="Close edit dialog">x</button>
+        </div>
+        <label>
+          Title
+          <input id="editTitleInput" name="title" type="text" maxlength="100" required />
+        </label>
+        <label>
+          Description
+          <textarea id="editDescInput" name="description" rows="3"></textarea>
+        </label>
+        <div class="grid">
+          <label>
+            Due date
+            <input id="editDueInput" name="due_date" type="date" />
+          </label>
+          <label>
+            Priority
+            <select id="editPriorityInput" name="priority">
+              <option value="">None</option>
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Status
+          <select id="editStatusInput" name="status">
+            <option value="IN_PROGRESS">In progress (open)</option>
+            <option value="SCHEDULED">Scheduled (not open yet)</option>
+            <option value="COMPLETED">Completed (closed)</option>
+          </select>
+        </label>
+        <div class="dialog-actions">
+          <button class="ghost" type="button" id="deleteTask">Delete</button>
+          <button class="primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="taskItemTemplate">
+      <li class="task">
+        <label class="task-check">
+          <input type="checkbox" />
+          <span class="checkmark" aria-hidden="true"></span>
+        </label>
+        <div class="task-content">
+          <div class="task-main">
+            <p class="task-title"></p>
+            <div class="meta">
+              <span class="pill status"></span>
+              <span class="pill priority"></span>
+              <span class="pill due"></span>
+            </div>
+          </div>
+          <p class="task-desc"></p>
+        </div>
+        <button class="icon edit" type="button" aria-label="Edit task">Edit</button>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
